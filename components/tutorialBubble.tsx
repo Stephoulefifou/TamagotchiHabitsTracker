@@ -1,29 +1,33 @@
 //Imports
 import { StyleSheet, View } from "react-native";
 import { Button, Icon, Surface, Text, useTheme } from "react-native-paper";
-import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeInUp, FadeOutDown, FadeOutUp } from "react-native-reanimated";
 
 // TUTORIAL BUBBLE
-// A small message at the bottom of the screen, for one step of the tutorial.
+// A small message for one step of the tutorial, at the top or the bottom of the screen.
 // It slides in, and has a "Skip" button to stop the whole tutorial.
 
 // SETTINGS
 const BOTTOM = 110; // distance from the bottom of the screen (above the navbar)
+const TOP = 64;     // distance from the top of the page (under the burger menu and the apple counter)
 
 type Props = {
-  text: string;        // the message
-  onSkip: () => void;  // "Skip tutorial" pressed
+  text: string;                 // the message
+  onSkip: () => void;           // "Skip tutorial" pressed
+  position?: "top" | "bottom";  // where the bubble is (bottom by default)
 };
 
-export default function TutorialBubble({ text, onSkip }: Props) {
+export default function TutorialBubble({ text, onSkip, position = "bottom" }: Props) {
   const theme = useTheme();
+  const atTop = position === "top";
 
   return (
     <Animated.View
       key={text} // a new message = slides in again
-      entering={FadeInDown.duration(400)}
-      exiting={FadeOutDown.duration(200)}
-      style={styles.wrapper}
+      // From the top: slides down from above. From the bottom: slides up from below.
+      entering={atTop ? FadeInUp.duration(400) : FadeInDown.duration(400)}
+      exiting={atTop ? FadeOutUp.duration(200) : FadeOutDown.duration(200)}
+      style={[styles.wrapper, atTop ? { top: TOP } : { bottom: BOTTOM }]}
       pointerEvents="box-none" // taps outside the bubble still reach the screen
     >
       <Surface
@@ -57,8 +61,7 @@ const styles = StyleSheet.create({
     position: "absolute", // floats above the page
     left: 16,
     right: 16,
-    bottom: BOTTOM,
-    zIndex: 20,
+    zIndex: 20, // top or bottom is set in the component, depending on `position`
   },
   bubble: {
     padding: 16,

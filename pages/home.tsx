@@ -24,7 +24,15 @@ function capitalize(text: string): string {
 
 export default function Home() {
   const theme = useTheme();
-  const { loaded, pet, hatchPet, resetAccount, isTest, tutorial, skipTutorial } = useHabits();
+  const {
+    loaded,
+    pet,
+    hatchPet,
+    resetAccount,
+    isTest,
+    tutorial,
+    skipTutorial,
+  } = useHabits();
 
   // ACTIONS
 
@@ -37,10 +45,14 @@ export default function Home() {
 
   // TESTING: back to the egg, after a confirmation
   function confirmReset() {
-    Alert.alert("Reset the account?", "Your pet, habits and apples will be reset.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Reset", style: "destructive", onPress: resetAccount },
-    ]);
+    Alert.alert(
+      "Reset the account?",
+      "Your pet, habits and apples will be reset.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Reset", style: "destructive", onPress: resetAccount },
+      ],
+    );
   }
 
   // WHAT TO SHOW
@@ -90,6 +102,7 @@ export default function Home() {
       {/* TUTORIAL, step 1: feed the pet (goes on by itself after feeding) */}
       {pet && tutorial === "feed" && (
         <TutorialBubble
+          position="top"
           text={`This is ${pet.name}! Slimes love apples. Tap "Give an apple" to feed it.`}
           onSkip={skipTutorial}
         />
