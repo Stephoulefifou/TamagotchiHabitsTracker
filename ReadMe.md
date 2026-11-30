@@ -68,7 +68,7 @@ Any other account gets the real experience: no habits, 5 apples, no reset button
   - **fullness** from 0 to 5: each apple adds 1, and it goes down over time
   - body size changes: **big** when full, **skinny** after a long time hungry
 - **Apple counter** on every screen, with an animation when apples are added or spent.
-- **Shop:** buy beanbags, houses and decorations with your apples, then equip them.
+- **Shop:** 8 items to buy with your apples: 3 beanbags, 3 houses and 2 decorations. Equipped items appear around the pet: the house in the back, the decorations on the sides, and the beanbag under the pet. A new account starts with nothing.
 - **Notifications:** reminders for the habits due in the next 14 days, spread over the day for habits done several times a day. No reminder if the habit is already done.
 - **Burger menu** with an About page (sources and credits) and logout.
 
@@ -94,7 +94,7 @@ Any other account gets the real experience: no habits, 5 apples, no reset button
 | **expo-notifications** | Local reminders for the habits |
 | **@react-native-community/datetimepicker** | Native calendar to choose when a habit starts |
 | **react-native-reanimated** | Animations: apple counter, egg rocking, tutorial bubbles |
-| **expo-asset** | Loads the pet's images before showing it, so the animations don't flicker |
+| **expo-asset** | Loads the pet's and the egg's images before showing them, so the animations don't flicker |
 | **expo-constants** | Reads the app version for the About page |
 | **react-native-safe-area-context** | Keeps the content away from the notch and status bar |
 
@@ -137,9 +137,11 @@ components/
   appleCounter.tsx              Apple counter (top right)
   burgerMenu.tsx, aboutPage.tsx Menu, About page, logout
   tutorialBubble.tsx            Tutorial messages
-  fullness.ts                   Fullness and body size rules
-  randomName.ts                 Random User API
-  shop/shopItems.ts             Shop items and prices
+  room.tsx                      The pet's home: equipped shop items around the pet
+  fullness.tsx                  Fullness and body size rules
+  randomName.tsx                Random User API
+  shop/shopItems.tsx            Shop items and prices
+  shop/images/                  Shop item pictures
   animation/                    Sprite frames, spriteAnimation.tsx, frames.ts
 scripts/
   recolor.js                    Recolors and enlarges the sprites
@@ -151,6 +153,9 @@ scripts/
 
 - Slime sprites: [Momo Slime Asset Pack](https://chiecola.itch.io/momo-slime-mob) by **chiecola**, modified and animated by me (recolors, eating animation, size adaptation)
 - Egg and eating animations: made by me in Piskel
+- Shop items (beanbags, cushion, cardboard box, plant, lamp): made by me in Piskel
+- Wooden hut: pixel house by **graysonzalishqi** (TODO: link)
+- Little castle: TODO (author and link)
 - [Yeti icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/yeti)
 - [Paper icons created by Anditii Creative - Flaticon](https://www.flaticon.com/free-icons/paper)
 - Other icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) (through React Native Paper)
@@ -163,7 +168,7 @@ scripts/
 I used **Claude** (Anthropic) as a coding assistant, to challenge my ideas, and to explain things I didn't understand.
 
 **What the AI did:**
-- Wrote some parts of the code, which I then tested, changed and asked it to explain. 
+- Wrote some parts of the code, which I then tested, changed and asked it to explain.
 - Moved the app to React Native Paper (changing the components and setting up the theme).
 - Guided me through fixing errors (SDK upgrade, imports, Expo connection problems).
 - Helped structure the code and added comments.
@@ -173,4 +178,3 @@ I used **Claude** (Anthropic) as a coding assistant, to challenge my ideas, and 
 ## Known limitations
 
 - Push notifications from a server are not supported in Expo Go. This app only uses local notifications, which work. A warning about the notification channel can appear in Expo Go; the reminders still work.
-- Shop items show icons for now; the drawings are not finished yet.
