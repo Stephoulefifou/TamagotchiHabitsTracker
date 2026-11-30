@@ -1,5 +1,5 @@
 //Imports
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Image, Pressable, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -7,6 +7,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { Asset } from "expo-asset";
 
 // SETTINGS
 const SIZE = 224; // size of the egg on screen
@@ -29,7 +30,15 @@ type Props = {
 export default function EggHatching({ onHatched }: Props) {
   // Which frame is shown (0 = normal egg)
   const [eggState, setEggState] = useState(0);
+  // true once the 4 egg images are loaded on the phone
+  const [ready, setReady] = useState(false);
 
+  // Load all the egg images before showing the egg (so the taps are instant)
+  useEffect(() => {
+    Asset.loadAsync(FRAMES)
+      .catch(() => {}) // if it fails, show the egg anyway
+      .finally(() => setReady(true));
+  }, []);
   // The angle of the egg, for the rocking (in degrees)
   const angle = useSharedValue(0);
 
@@ -68,15 +77,29 @@ export default function EggHatching({ onHatched }: Props) {
       setTimeout(() => onHatched?.(), 600); // let the broken egg show a moment, then hatch
     }
   }
-
+  // Still loading: an empty space of the same size, so the page doesn't jump
+  if (!ready) {
+    return <View style={{ width: SIZE, height: SIZE }} />;
+  }
   return (
     <View>
       <Animated.View style={style}>
         <Pressable onPress={tapEgg}>
-          <Image
-            source={FRAMES[eggState]}
-            style={{ width: SIZE, height: SIZE }}
-          />
+          <View style={{ width: SIZE, height: SIZE }}>
+            {FRAMES.map((frame, index) => (
+              <Image
+                key={index}
+                source={frame}
+                fadeDuration={0} // Android: no fade-in
+                style={{
+                  position: "absolute", // all the images on the same spot
+                  width: SIZE,
+                  height: SIZE,
+                  opacity: index === eggState ? 1 : 0, // only the current one is visible
+                }}
+              />
+            ))}
+          </View>
         </Pressable>
       </Animated.View>
     </View>

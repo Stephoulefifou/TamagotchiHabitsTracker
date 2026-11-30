@@ -3,18 +3,25 @@ import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { Button } from "react-native-paper";
 import { useFocusEffect } from "@react-navigation/native";
+import { Asset } from "expo-asset";
 import SpriteAnimation from "./animation/spriteAnimation";
-import {
-  FRAMES,
-  type AnimationName,
-  type SlimeColor,
-} from "./animation/frames";
-import { useHabits } from "../pages/flatlist/HabitsContext";
+import { FRAMES, type AnimationName, type SlimeColor } from "./animation/frames";
 import { bodySize, currentFullness, MAX_FULLNESS } from "./fullness";
+import { useHabits } from "../pages/flatlist/HabitsContext";
+
+// TAMAGOTCHI
+// The pet and its "Give an apple" button.
+// What the pet does:
+//   sleep: when you arrive on the screen, and after a long time without touching it
+//   awake: switches between front, back and side (both ways), at random
+//   eat:   once, when you give an apple. Then the pet is awake.
+// Its body size (skinny / normal / big) comes from how full it is (see fullness.ts).
+
 
 // SETTINGS
 
-const SIZE = 224; // size of the pet on screen (28 x 8)
+const SIZE = 224; // size of the pet on screen (28 x 8, so the pixels stay sharp)
+
 const IDLE_FPS = 4; // speed of the idle and sleep animations (calm)
 const EAT_FPS = 10; // speed of the eat animation (lively)
 
@@ -23,11 +30,26 @@ const MAX_REPEATS = 6; // ...and at most this many times, before switching to an
 
 const SLEEP_AFTER = 30_000; // falls asleep after 30 seconds without touching the screen (ms)
 
+// Width of the body, for each size (1 = normal)
 const SCALE = { skinny: 0.8, normal: 1, big: 1.25 };
 
-// The idle animations the pet switches between, at random.
-// "mirrored" flips the image, so the side animation can look left AND right.
+
+// TYPES
+
+// What the pet is doing
+type Mode = "sleep" | "awake" | "eat";
+
+// One idle animation. "mirrored" flips the image, so the side animation can look left AND right.
 type Idle = { animation: AnimationName; mirrored: boolean };
+
+// What the Home page gives to the pet
+type Props = {
+  color: SlimeColor; // the pet's color, chosen at hatching
+};
+
+
+// IDLE ANIMATIONS
+// The ones the pet switches between, at random, when it's awake.
 
 const IDLES: Idle[] = [
   { animation: "idleFront", mirrored: false },
@@ -35,6 +57,7 @@ const IDLES: Idle[] = [
   { animation: "idleSide", mirrored: false },
   { animation: "idleSide", mirrored: true },
 ];
+
 
 // HELPERS
 
@@ -50,39 +73,54 @@ function pickIdle(current?: Idle): Idle {
 }
 
 // How long an animation lasts when it plays `repeats` times (ms)
+// (every color has the same number of frames, so purple is fine here)
 function duration(animation: AnimationName, repeats: number): number {
   return (FRAMES.purple[animation].length / IDLE_FPS) * 1000 * repeats;
 }
 
-// TAMAGOTCHI
-// The pet and its "Give an apple" button.
-//   sleep: when you arrive on the screen, and after a long time without touching it
-//   awake: switches between front, back and side (both ways), at random
-//   eat:   once, when you give an apple. Then the pet is awake.
 
-type Mode = "sleep" | "awake" | "eat";
-type Props = {
-  color: SlimeColor; // the pet's color, chosen at hatching
-};
+// COMPONENT
+
 export default function Tamagotchi({ color }: Props) {
   const { apples, fullness, feedPet } = useHabits();
 
-  // The time now, updated every minute (so the body size changes by itself)
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
+  // STATE
 
-  const size = bodySize(fullness, now);
-  const full = currentFullness(fullness, now) >= MAX_FULLNESS;
-
+  // true once the first animation is loaded on the phone (before that, nothing is shown)
+  const [ready, setReady] = useState(false);
   // What the pet is doing
   const [mode, setMode] = useState<Mode>("sleep");
-  // The current idle animation (when awake)
+  // The current idle animation (used when awake)
   const [idle, setIdle] = useState<Idle>(() => pickIdle());
   // Goes up at every touch on the screen (restarts the "fall asleep" countdown)
   const [touches, setTouches] = useState(0);
+  // The time now, updated every minute (so the body size changes by itself)
+  const [now, setNow] = useState(() => Date.now());
+
+
+  // EFFECTS
+
+  // Loading the images.
+  // The first time, the images have to come to the phone (slow, especially with --tunnel).
+  // The pet always starts asleep, so we only wait for the sleep animation,
+  // and the other animations load in the background while it sleeps.
+  useEffect(() => {
+    const sleepFrames = FRAMES[color].idleSleep;
+    const allFrames = Object.values(FRAMES[color]).flat(); // every frame of every animation
+
+    Asset.loadAsync(sleepFrames)
+      .catch(() => {}) // if it fails, show the pet anyway
+      .finally(() => {
+        setReady(true); // the pet appears, asleep
+        Asset.loadAsync(allFrames).catch(() => {}); // the rest loads in the background
+      });
+  }, [color]);
+
+  // The clock: updates `now` every minute
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer); // stop when the pet disappears
+  }, []);
 
   // Arriving on the screen -> the pet is asleep
   useFocusEffect(
@@ -109,40 +147,54 @@ export default function Tamagotchi({ color }: Props) {
     return () => clearTimeout(timer); // a new touch came: the countdown starts again
   }, [mode, touches]);
 
-  // Feeding costs 1 apple: the pet only eats if the apple was paid
+
+  // ACTIONS
+
+  // Feeding costs 1 apple and adds 1 fullness (see feedPet in HabitsContext).
+  // The pet only eats if it worked (not full, and enough apples).
   function feed() {
     if (feedPet()) {
       setMode("eat");
     }
   }
 
-  // Which animation to show, depending on the mode
+
+  // WHAT TO SHOW
+
+  // Body size and fullness, right now
+  const size = bodySize(fullness, now);
+  const full = currentFullness(fullness, now) >= MAX_FULLNESS;
+
+  // Which animation, depending on the mode
   const animation: AnimationName =
     mode === "sleep" ? "idleSleep" : mode === "eat" ? "slurp" : idle.animation;
   const mirrored = mode === "awake" && idle.mirrored;
 
+  // Still loading: an empty space of the same size, so the page doesn't jump
+  if (!ready) {
+    return <View style={{ width: SIZE, height: SIZE }} />;
+  }
+
   return (
-    // Any touch on the pet or the buttons restarts the "fall asleep" countdown
+    // Any touch on the pet or the button restarts the "fall asleep" countdown
     <View
       style={{ alignItems: "center", gap: 16 }}
       onTouchStart={() => setTouches((count) => count + 1)}
     >
-      {/* scaleX: -1 flips the image, so the side animation looks the other way */}
-      <View
-        style={{ transform: [{ scaleX: (mirrored ? -1 : 1) * SCALE[size] }] }}
-      >
+      {/* scaleX: the body size (skinny / normal / big), and -1 flips it for the other side */}
+      <View style={{ transform: [{ scaleX: (mirrored ? -1 : 1) * SCALE[size] }] }}>
         <SpriteAnimation
           // A new key = a fresh animation, starting at its first frame
           key={`${color}-${animation}-${mode}-${idle.mirrored}`}
           frames={FRAMES[color][animation]}
           fps={mode === "eat" ? EAT_FPS : IDLE_FPS}
           size={SIZE}
-          loop={mode !== "eat"}
-          onFinish={() => setMode("awake")} // only used by "eat" (the others loop)
+          loop={mode !== "eat"} // eat plays once, the others loop
+          onFinish={() => setMode("awake")} // end of eat -> awake
         />
       </View>
 
-      {/* Disabled while eating, or with no apples */}
+      {/* Greyed out while eating, with no apples, or when full */}
       <Button
         mode="contained"
         icon="food-apple"

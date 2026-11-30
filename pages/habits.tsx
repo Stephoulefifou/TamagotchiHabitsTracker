@@ -8,15 +8,20 @@ import HabitForm from "../components/habitForm";
 
 // HABITS PAGE
 // Shows the list, and opens the form to add, edit or delete a habit.
+// The test account also gets a "Reset everything" button at the end of the list.
 
 export default function Habits() {
-  const { habits, resetAll } = useHabits();
   const theme = useTheme();
+  const { habits, resetAll, isTest } = useHabits();
+
+  // STATE
 
   // Is the form open?
   const [formOpen, setFormOpen] = useState(false);
   // The habit being edited, or null when adding a new one
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
+
+  // ACTIONS
 
   // "Add" button -> empty form
   function openAdd() {
@@ -30,6 +35,7 @@ export default function Habits() {
     setFormOpen(true);
   }
 
+  // Close the form (after Save, Delete or Cancel)
   function closeForm() {
     setFormOpen(false);
   }
@@ -50,6 +56,8 @@ export default function Habits() {
       ],
     );
   }
+
+  // WHAT TO SHOW
 
   return (
     <View
@@ -88,17 +96,19 @@ export default function Habits() {
             No habits yet. Add your first one !
           </Text>
         }
-        // TESTING: reset button at the end of the list (remove before submitting)
+        // Only on the test account: reset button at the end of the list
         ListFooterComponent={
-          <Button
-            mode="outlined"
-            icon="delete-sweep"
-            textColor={theme.colors.error}
-            style={{ marginTop: 24, borderColor: theme.colors.error }}
-            onPress={confirmReset}
-          >
-            Reset everything (testing)
-          </Button>
+          isTest ? (
+            <Button
+              mode="outlined"
+              icon="delete-sweep"
+              textColor={theme.colors.error}
+              style={{ marginTop: 24, borderColor: theme.colors.error }}
+              onPress={confirmReset}
+            >
+              Reset everything (testing)
+            </Button>
+          ) : undefined
         }
       />
 

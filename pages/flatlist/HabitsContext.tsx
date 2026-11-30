@@ -6,10 +6,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { PLACEHOLDER_HABITS } from "./placeholderHabits"; // TODO: remove before submitting
+import { PLACEHOLDER_HABITS } from "./placeholderHabits"; // example habits, for the test account
 // Firebase
 import { database } from "../../firebaseConfig.js";
 import { ref, get, set } from "firebase/database";
+// Pet, shop and testing
 import {
   currentFullness,
   MAX_FULLNESS,
@@ -17,13 +18,9 @@ import {
 } from "../../components/fullness";
 import type { SlimeColor } from "../../components/animation/frames";
 import { CATEGORIES, findItem } from "../../components/shop/shopitems";
+import { START_APPLES } from "../../testing";
 
-// The pet. null = not born yet (the egg is shown)
-export type Pet = {
-  name: string; // from the Random User API
-  color: SlimeColor; // random, at hatching
-  bornAt: number; // when it hatched (Date.now())
-};
+// TYPES
 
 // Day of the week
 export type Weekday =
@@ -84,6 +81,13 @@ export type NewHabit = Omit<Habit, "id">;
 // How many times each habit was done, per day.
 // e.g. completions[12]['2026-11-04'] = 2 -> habit 12 was done twice on Nov 4
 export type Completions = Record<number, Record<string, number>>;
+
+// The pet. null = not born yet (the egg is shown)
+export type Pet = {
+  name: string; // from the Random User API
+  color: SlimeColor; // random, at hatching
+  bornAt: number; // when it hatched (Date.now())
+};
 
 // DATE HELPERS
 
@@ -212,115 +216,140 @@ export function daysUntilNext(
 }
 
 // CONTEXT
-// Shares the habits list with every screen.
+// Shares the habits, the apples, the pet and the shop with every screen.
 
 // What every screen gets from useHabits()
 type HabitsContextType = {
+  // Account
+  loaded: boolean; // false while the saved data is being read at startup
+  isTest: boolean; // true = the test account (see testing.ts)
+
+  // Habits
   habits: Habit[];
+  addHabit: (habit: NewHabit) => void;
+  updateHabit: (id: number, changes: Partial<NewHabit>) => void;
+  removeHabit: (id: number) => void;
+
+  // Completions
   completions: Completions;
+  timesDone: (habitId: number, date?: string) => number; // how many times done that day (today by default)
+  markDone: (habitId: number) => void; // +1 for today (up to timesPerDay)
+  resetDone: (habitId: number) => void; // back to 0 for today
+
+  // Apples and pet
+  apples: number; // number of apples earned by completing habits
+  spendApples: (amount: number) => boolean;
   pet: Pet | null;
+  hatchPet: (name: string, color: SlimeColor) => void;
+  fullness: Fullness;
+  feedPet: () => boolean;
+
+  // Shop
   owned: string[];
   equipped: string[];
   buyItem: (id: string) => boolean;
   toggleEquip: (id: string) => void;
-  hatchPet: (name: string, color: SlimeColor) => void;
-  resetAccount: () => void; // TESTING
-  apples: number; // number of apples earned by completing habits
-  fullness: Fullness;
-  feedPet: () => boolean;
-  spendApples: (amount: number) => boolean;
-  loaded: boolean; // false while the saved data is being read at startup
-  addHabit: (habit: NewHabit) => void;
-  updateHabit: (id: number, changes: Partial<NewHabit>) => void;
-  removeHabit: (id: number) => void;
-  timesDone: (habitId: number, date?: string) => number; // how many times done that day (today by default)
-  markDone: (habitId: number) => void; // +1 for today (up to timesPerDay)
-  resetDone: (habitId: number) => void; // back to 0 for today
-  resetAll: (withExamples?: boolean) => void; // TESTING: deletes everything (optionally puts the example habits back)
+
+  // Testing (buttons only shown on the test account)
+  resetAccount: () => void; // back to a brand new account (the egg comes back)
+  resetAll: (withExamples?: boolean) => void; // deletes the habits (optionally puts the example habits back)
 };
 
 // Starts as undefined so we can detect a missing <HabitsProvider>.
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined);
 
-// SAVING
-// Everything is saved on the phone under this key (habits + completions together).
-
-// 5. PROVIDER
+// PROVIDER
 
 export function HabitsProvider({
   uid,
+  isTest,
   children,
 }: {
-  uid: string;
+  uid: string; // the logged-in user (from Firebase Auth)
+  isTest: boolean; // true = the test account (see testing.ts)
   children: ReactNode;
 }) {
+  // START VALUES
+  // What a brand new account starts with (test account or real account)
+  const startApples = isTest ? START_APPLES.test : START_APPLES.real;
+  const startHabits = isTest ? PLACEHOLDER_HABITS : [];
+
+  // STATE
+
+  // Becomes true once the saved data has been read (so we don't save an empty list over it).
+  const [loaded, setLoaded] = useState(false);
   // The list of all habits.
   const [habits, setHabits] = useState<Habit[]>([]);
   // Which habits were done, and when.
   const [completions, setCompletions] = useState<Completions>({});
-  // Becomes true once the saved data has been read (so we don't save an empty list over it).
-  const [loaded, setLoaded] = useState(false);
   // Counter for apples
-  const [apples, setApples] = useState(100);
+  const [apples, setApples] = useState(startApples);
+  // The pet, or null when the egg has not hatched yet
+  const [pet, setPet] = useState<Pet | null>(null);
   // How full the pet is (a new user starts at 0, now)
   const [fullness, setFullness] = useState<Fullness>(() => ({
     value: 0,
     updatedAt: Date.now(),
   }));
-  // The pet, or null when the egg has not hatched yet
-  const [pet, setPet] = useState<Pet | null>(null);
-
   // Shop: the ids of the items bought, and of the items in use
   const [owned, setOwned] = useState<string[]>([]);
   const [equipped, setEquipped] = useState<string[]>([]);
 
+  // SAVING
+  // Everything is saved in Firebase, in this user's own folder.
   const dataPath = `users/${uid}`;
 
-  // Load the saved data once, when the app starts
   // Load the saved data once, when the app starts
   useEffect(() => {
     get(ref(database, dataPath))
       .then((snapshot) => {
         if (snapshot.exists()) {
+          // Already used this account: take back everything that was saved
+          // (?? = the value to use if it was never saved, e.g. Firebase doesn't keep empty lists)
           const saved = snapshot.val();
-          setFullness(saved.fullness ?? { value: 0, updatedAt: Date.now() });
-          setPet(saved.pet ?? null);
           setHabits(saved.habits ?? []);
+          setCompletions(saved.completions ?? {});
+          setApples(saved.apples ?? startApples);
+          setPet(saved.pet ?? null);
+          setFullness(saved.fullness ?? { value: 0, updatedAt: Date.now() });
           setOwned(saved.owned ?? []);
           setEquipped(saved.equipped ?? []);
-          setCompletions(saved.completions ?? {});
-          setApples(saved.apples ?? 100);
         } else {
-          setHabits(PLACEHOLDER_HABITS); // TODO: first launch with nothing saved -> [] before submitting
+          // First login: examples for the test account, nothing for real ones
+          setHabits(startHabits);
         }
         setLoaded(true); // only when loading worked
       })
       .catch((error) => console.warn("Could not load the saved habits", error));
-  }, [dataPath]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataPath]); // only once: reloading later would erase what was just changed
 
-  // Save every time the habits, the completions or the apples change
+  // Save every time something changes
   useEffect(() => {
     if (!loaded) return; // not loaded yet: saving now would erase the saved data
     set(ref(database, dataPath), {
       habits,
       completions,
-      fullness,
-      pet,
       apples,
+      pet,
+      fullness,
       owned,
       equipped,
     }).catch((error) => console.warn("Could not save the habits", error));
   }, [
+    loaded,
+    dataPath,
     habits,
     completions,
-    loaded,
     apples,
-    dataPath,
+    pet,
+    fullness,
     owned,
     equipped,
-    fullness,
-    pet,
   ]);
+
+  // HABITS
+
   // Adds a new habit to the end of the list.
   function addHabit(habit: NewHabit) {
     setHabits((previous) => [
@@ -348,12 +377,13 @@ export function HabitsProvider({
     });
   }
 
+  // COMPLETIONS
+
   // How many times a habit was done on a day (today by default).
   function timesDone(habitId: number, date: string = todayString()): number {
     return completions[habitId]?.[date] ?? 0;
   }
 
-  // Counts one more time done today (never more than timesPerDay).
   // Counts one more time done today (never more than timesPerDay).
   // Gives the habit's strength in apples when the day becomes complete.
   function markDone(habitId: number) {
@@ -376,6 +406,7 @@ export function HabitsProvider({
   }
 
   // Cancels today's completions for a habit (e.g. ticked by mistake).
+  // Takes the apples back if the day had been completed.
   function resetDone(habitId: number) {
     const habit = habits.find((h) => h.id === habitId);
     const today = todayString();
@@ -390,14 +421,22 @@ export function HabitsProvider({
     });
 
     if (wasComplete) {
-      setApples((current) => Math.max(0, current - habit.strength)); // Takes the apples back if the day had been completed.
+      setApples((current) => Math.max(0, current - habit.strength));
     }
   }
-  // let us spend apples when we give an apple to the tamagotchi. Returns true if there were enough apples, false if not.
+
+  // APPLES AND PET
+
+  // Spends apples (feeding, shop). Returns true if there were enough apples, false if not.
   function spendApples(amount: number): boolean {
     if (apples < amount) return false; // not enough: nothing happens
     setApples((current) => current - amount);
     return true;
+  }
+
+  // The egg hatched: the pet is born
+  function hatchPet(name: string, color: SlimeColor) {
+    setPet({ name, color, bornAt: Date.now() });
   }
 
   // Feeds the pet: costs 1 apple, adds 1 fullness. Returns false if full or no apple.
@@ -409,6 +448,8 @@ export function HabitsProvider({
     setFullness({ value: current + 1, updatedAt: now });
     return true;
   }
+
+  // SHOP
 
   // Buys an item with apples, and equips it right away. Returns false if not possible.
   function buyItem(id: string): boolean {
@@ -436,23 +477,21 @@ export function HabitsProvider({
     });
   }
 
-  // The egg hatched: the pet is born
-  function hatchPet(name: string, color: SlimeColor) {
-    setPet({ name, color, bornAt: Date.now() });
-  }
+  // TESTING
+  // These are only reachable from buttons shown on the test account.
 
-  // TESTING: back to a brand new account (the egg comes back)
+  // Back to a brand new account (the egg comes back)
   function resetAccount() {
-    setHabits(PLACEHOLDER_HABITS); // TODO: [] before submitting
+    setHabits(startHabits);
     setCompletions({});
-    setApples(100);
-    setFullness({ value: 0, updatedAt: Date.now() });
+    setApples(startApples);
     setPet(null);
+    setFullness({ value: 0, updatedAt: Date.now() });
     setOwned([]);
     setEquipped([]);
   }
 
-  // TESTING: deletes all habits and completions (the save effect then saves the empty state).
+  // Deletes all habits and completions (optionally puts the example habits back)
   function resetAll(withExamples: boolean = false) {
     setHabits(withExamples ? PLACEHOLDER_HABITS : []);
     setCompletions({});
@@ -461,26 +500,33 @@ export function HabitsProvider({
   return (
     <HabitsContext.Provider
       value={{
-        habits,
-        completions,
-        apples,
-        fullness,
-        feedPet,
-        pet,
-        hatchPet,
-        resetAccount,
-        spendApples,
+        // Account
         loaded,
+        isTest,
+        // Habits
+        habits,
         addHabit,
         updateHabit,
         removeHabit,
+        // Completions
+        completions,
         timesDone,
         markDone,
         resetDone,
+        // Apples and pet
+        apples,
+        spendApples,
+        pet,
+        hatchPet,
+        fullness,
+        feedPet,
+        // Shop
         owned,
         equipped,
         buyItem,
         toggleEquip,
+        // Testing
+        resetAccount,
         resetAll,
       }}
     >

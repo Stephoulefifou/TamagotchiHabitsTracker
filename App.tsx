@@ -18,6 +18,7 @@ import home from "./pages/home";
 import { colors } from "./components/colors";
 import { theme, navigationTheme } from "./components/theme";
 import shop from "./pages/shop";
+import { isTestAccount } from "./testing";
 
 const Tab = createNativeBottomTabNavigator();
 
@@ -44,7 +45,7 @@ export default function App() {
           <Login />
         ) : (
           // Logged in -> the app
-          <HabitsProvider uid={user.uid} key={user.uid}>
+          <HabitsProvider uid={user.uid} isTest={isTestAccount(user.email)} key={user.uid}>
             <HabitNotifications />
             <NavigationContainer theme={navigationTheme}>
               <Tab.Navigator
