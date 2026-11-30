@@ -3,8 +3,8 @@ import type { ImageSourcePropType } from "react-native";
 
 // SHOP ITEMS
 // Everything that can be bought in the shop.
-// To add an item: add a line here. The shop page shows it by itself.
-// When a drawing is ready: add `image: require("...")`, it replaces the icon.
+// To add an item: add a line here. The shop page and the room show it by themselves.
+// No drawing yet? Leave out `image`: the icon is shown instead.
 
 export type ShopCategory = "beanbag" | "house" | "decoration";
 
@@ -13,8 +13,9 @@ export type ShopItem = {
   name: string;
   category: ShopCategory;
   price: number;               // in apples
-  icon: string;                // placeholder icon (Material Design Icons name)
-  image?: ImageSourcePropType; // your drawing, later
+  icon: string;                // placeholder icon (Material Design Icons name), used when there is no image
+  image?: ImageSourcePropType; // the drawing
+  side?: "left" | "right";     // decorations only: where it stands next to the pet
 };
 
 // The categories, in the order of the shop page.
@@ -27,18 +28,76 @@ export const CATEGORIES: { id: ShopCategory; title: string; onlyOne: boolean }[]
 
 export const SHOP_ITEMS: ShopItem[] = [
   // Beanbags
-  { id: "beanbag_cozy", name: "Cozy beanbag", category: "beanbag", price: 10, icon: "sofa-single-outline" },
-  { id: "beanbag_fluffy", name: "Fluffy beanbag", category: "beanbag", price: 20, icon: "sofa-single" },
-  { id: "beanbag_royal", name: "Royal beanbag", category: "beanbag", price: 40, icon: "seat" },
+  {
+    id: "beanbag_cozy",
+    name: "Cozy cushion",
+    category: "beanbag",
+    price: 15,
+    icon: "sofa-single-outline",
+    image: require("./images/beanbag_cozy.png"),
+  },
+  {
+    id: "beanbag_fluffy",
+    name: "Fluffy beanbag",
+    category: "beanbag",
+    price: 35,
+    icon: "sofa-single",
+    image: require("./images/beanbag_fluffy.png"),
+  },
+  {
+    id: "beanbag_royal",
+    name: "Royal beanbag",
+    category: "beanbag",
+    price: 60,
+    icon: "seat",
+    image: require("./images/beanbag_royal.png"),
+  },
 
   // Houses
-  { id: "house_box", name: "Cardboard box", category: "house", price: 15, icon: "package-variant" },
-  { id: "house_hut", name: "Wooden hut", category: "house", price: 35, icon: "home" },
-  { id: "house_castle", name: "Little castle", category: "house", price: 80, icon: "castle" },
+  {
+    id: "house_box",
+    name: "Cardboard box",
+    category: "house",
+    price: 10,
+    icon: "package-variant",
+    image: require("./images/house_box.png"),
+  },
+  {
+    id: "house_hut",
+    name: "Wooden hut",
+    category: "house",
+    price: 45,
+    icon: "home",
+    image: require("./images/house_hut.png"),
+  },
+  {
+    id: "house_castle",
+    name: "Little castle",
+    category: "house",
+    price: 90,
+    icon: "castle",
+    image: require("./images/house_castle.png"),
+  },
 
   // Decorations
-  { id: "deco_plant", name: "Plant", category: "decoration", price: 8, icon: "flower" },
-  { id: "deco_lamp", name: "Lamp", category: "decoration", price: 12, icon: "lamp" },
+  {
+    id: "deco_plant",
+    name: "Plant",
+    category: "decoration",
+    price: 15,
+    icon: "flower",
+    image: require("./images/deco_plant.png"),
+    side: "left",
+  },
+  {
+    id: "deco_lamp",
+    name: "Lamp",
+    category: "decoration",
+    price: 40,
+    icon: "lamp",
+    image: require("./images/deco_lamp.png"),
+    side: "right",
+  },
 ];
 
 // Finds an item by its id

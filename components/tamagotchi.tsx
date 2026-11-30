@@ -5,6 +5,7 @@ import { Button } from "react-native-paper";
 import { useFocusEffect } from "@react-navigation/native";
 import { Asset } from "expo-asset";
 import SpriteAnimation from "./animation/spriteAnimation";
+import Room from "./room";
 import { FRAMES, type AnimationName, type SlimeColor } from "./animation/frames";
 import { bodySize, currentFullness, MAX_FULLNESS } from "./fullness";
 import { useHabits } from "../pages/flatlist/HabitsContext";
@@ -170,10 +171,11 @@ export default function Tamagotchi({ color }: Props) {
     mode === "sleep" ? "idleSleep" : mode === "eat" ? "slurp" : idle.animation;
   const mirrored = mode === "awake" && idle.mirrored;
 
-  // Still loading: an empty space of the same size, so the page doesn't jump
+  // Still loading: an empty space, so the page doesn't jump
   if (!ready) {
     return <View style={{ width: SIZE, height: SIZE }} />;
   }
+
 
   return (
     // Any touch on the pet or the button restarts the "fall asleep" countdown
@@ -181,18 +183,21 @@ export default function Tamagotchi({ color }: Props) {
       style={{ alignItems: "center", gap: 16 }}
       onTouchStart={() => setTouches((count) => count + 1)}
     >
-      {/* scaleX: the body size (skinny / normal / big), and -1 flips it for the other side */}
-      <View style={{ transform: [{ scaleX: (mirrored ? -1 : 1) * SCALE[size] }] }}>
-        <SpriteAnimation
-          // A new key = a fresh animation, starting at its first frame
-          key={`${color}-${animation}-${mode}-${idle.mirrored}`}
-          frames={FRAMES[color][animation]}
-          fps={mode === "eat" ? EAT_FPS : IDLE_FPS}
-          size={SIZE}
-          loop={mode !== "eat"} // eat plays once, the others loop
-          onFinish={() => setMode("awake")} // end of eat -> awake
-        />
-      </View>
+      {/* The pet's home: the equipped shop items around the pet (see room.tsx) */}
+      <Room>
+        {/* scaleX: the body size (skinny / normal / big), and -1 flips it for the other side */}
+        <View style={{ transform: [{ scaleX: (mirrored ? -1 : 1) * SCALE[size] }] }}>
+          <SpriteAnimation
+            // A new key = a fresh animation, starting at its first frame
+            key={`${color}-${animation}-${mode}-${idle.mirrored}`}
+            frames={FRAMES[color][animation]}
+            fps={mode === "eat" ? EAT_FPS : IDLE_FPS}
+            size={SIZE}
+            loop={mode !== "eat"} // eat plays once, the others loop
+            onFinish={() => setMode("awake")} // end of eat -> awake
+          />
+        </View>
+      </Room>
 
       {/* Greyed out while eating, with no apples, or when full */}
       <Button

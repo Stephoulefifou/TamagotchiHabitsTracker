@@ -17,7 +17,7 @@ import {
   type Fullness,
 } from "../../components/fullness";
 import type { SlimeColor } from "../../components/animation/frames";
-import { CATEGORIES, findItem } from "../../components/shop/shopitems";
+import { CATEGORIES, findItem } from "../../components/shop/shopItems";
 import { START_APPLES } from "../../testing";
 
 // TYPES

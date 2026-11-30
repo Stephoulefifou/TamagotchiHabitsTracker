@@ -2,7 +2,7 @@
 import { Alert, Image, ScrollView, StyleSheet, View } from "react-native";
 import { Avatar, Button, Card, Icon, Text, useTheme } from "react-native-paper";
 import { useHabits } from "./flatlist/HabitsContext";
-import { CATEGORIES, SHOP_ITEMS, type ShopItem } from "../components/shop/shopitems";
+import { CATEGORIES, SHOP_ITEMS, type ShopItem } from "../components/shop/shopItems";
 
 // SHOP PAGE
 // Buy items with your apples, then equip them.
