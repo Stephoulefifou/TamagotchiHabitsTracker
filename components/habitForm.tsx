@@ -111,6 +111,7 @@ function getFrequency(r?: Recurrence): Frequency {
 // SMALL COMPONENTS
 
 // A tappable "pill" button, used for every choice in the form.
+// Selected = filled with the primary color, so it stands out clearly.
 // Small chips (numbers) are fixed-width and skip the check mark so they line up in a grid.
 function Chip({
   label,
@@ -123,16 +124,23 @@ function Chip({
   onPress: () => void;
   small?: boolean;
 }) {
+  const theme = useTheme();
+
   return (
     <PaperChip
       mode="outlined"
       selected={selected}
-      showSelectedOverlay
       showSelectedCheck={!small}
       compact={small}
       onPress={onPress}
-      style={small && styles.chipSmall}
-      textStyle={small && styles.chipSmallText}
+      // Text and check mark color: readable on the primary color when selected
+      selectedColor={selected ? theme.colors.onPrimary : theme.colors.onSurface}
+      style={[
+        { borderColor: theme.colors.primary }, // colored border on every chip
+        selected && { backgroundColor: theme.colors.primary }, // filled when selected
+        small && styles.chipSmall,
+      ]}
+      textStyle={[small && styles.chipSmallText, selected && { fontWeight: "bold" }]}
     >
       {label}
     </PaperChip>
@@ -204,7 +212,7 @@ export default function HabitForm({ habit, onClose }: Props) {
   // Basic fields
   const [name, setName] = useState(habit?.name ?? "");
   const [description, setDescription] = useState(habit?.description ?? "");
-  const [strength, setStrength] = useState(habit?.strength ?? 5);
+  const [strength, setStrength] = useState(habit?.strength ?? 3);
   const [timesPerDay, setTimesPerDay] = useState(habit?.timesPerDay ?? 1);
 
   // Repeats
