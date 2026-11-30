@@ -1,3 +1,7 @@
+# Link to the Github
+
+https://github.com/Stephoulefifou/TamagotchiHabitsTracker.git
+
 # Tamagotchi Habits Tracker
 
 A habit tracker with a virtual pet. You create your habits, you get reminders, and every habit you complete gives you apples. You use the apples to feed your slime and to buy things for its home.
