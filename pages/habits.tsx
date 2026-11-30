@@ -1,18 +1,21 @@
 //Imports
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Alert, View, FlatList, Modal } from "react-native";
 import { Button, Text, useTheme } from "react-native-paper";
+import { useFocusEffect } from "@react-navigation/native";
 import { useHabits, type Habit } from "./flatlist/HabitsContext";
 import HabitItem from "../components/habitItem";
 import HabitForm from "../components/habitForm";
+import TutorialBubble from "../components/tutorialBubble";
 
 // HABITS PAGE
 // Shows the list, and opens the form to add, edit or delete a habit.
+// Tutorial step 3 is on this page ("Tap 'Add a habit'").
 // The test account also gets a "Reset everything" button at the end of the list.
 
 export default function Habits() {
   const theme = useTheme();
-  const { habits, resetAll, isTest } = useHabits();
+  const { habits, resetAll, isTest, tutorial, advanceTutorial, skipTutorial } = useHabits();
 
   // STATE
 
@@ -20,6 +23,15 @@ export default function Habits() {
   const [formOpen, setFormOpen] = useState(false);
   // The habit being edited, or null when adding a new one
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
+
+  // EFFECTS
+
+  // TUTORIAL: arriving on this tab finishes step 2 ("Open the Habits tab")
+  useFocusEffect(
+    useCallback(() => {
+      advanceTutorial("goHabits");
+    }, [advanceTutorial]),
+  );
 
   // ACTIONS
 
@@ -42,27 +54,17 @@ export default function Habits() {
 
   // TESTING: clear everything, after a confirmation
   function confirmReset() {
-    Alert.alert(
-      "Reset everything?",
-      "All habits and completions will be deleted.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Clear all",
-          style: "destructive",
-          onPress: () => resetAll(false),
-        },
-        { text: "Reset to examples", onPress: () => resetAll(true) },
-      ],
-    );
+    Alert.alert("Reset everything?", "All habits and completions will be deleted.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Clear all", style: "destructive", onPress: () => resetAll(false) },
+      { text: "Reset to examples", onPress: () => resetAll(true) },
+    ]);
   }
 
   // WHAT TO SHOW
 
   return (
-    <View
-      style={{ flex: 1, padding: 16, backgroundColor: theme.colors.background }}
-    >
+    <View style={{ flex: 1, padding: 16, backgroundColor: theme.colors.background }}>
       {/* Header */}
       <Text variant="headlineSmall" style={{ fontWeight: "bold" }}>
         Set up your habits !
@@ -81,17 +83,11 @@ export default function Habits() {
         contentContainerStyle={{ paddingBottom: 100 }} // empty space at the end so the last habit can scroll above the navbar
         data={habits}
         keyExtractor={(habit) => String(habit.id)}
-        renderItem={({ item }) => (
-          <HabitItem habit={item} onPress={() => openEdit(item)} />
-        )}
+        renderItem={({ item }) => <HabitItem habit={item} onPress={() => openEdit(item)} />}
         ListEmptyComponent={
           <Text
             variant="bodyMedium"
-            style={{
-              color: theme.colors.secondary,
-              textAlign: "center",
-              marginTop: 32,
-            }}
+            style={{ color: theme.colors.secondary, textAlign: "center", marginTop: 32 }}
           >
             No habits yet. Add your first one !
           </Text>
@@ -111,6 +107,14 @@ export default function Habits() {
           ) : undefined
         }
       />
+
+      {/* TUTORIAL, step 3: add a habit (ends when the first habit is saved) */}
+      {tutorial === "addHabit" && (
+        <TutorialBubble
+          text={`Tap "Add a habit" to create your first one. The harder it is, the more apples you get!`}
+          onSkip={skipTutorial}
+        />
+      )}
 
       {/* Form (slides up over the list) */}
       <Modal

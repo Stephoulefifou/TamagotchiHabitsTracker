@@ -89,6 +89,23 @@ export type Pet = {
   bornAt: number; // when it hatched (Date.now())
 };
 
+// Where the user is in the tutorial (shown once, after hatching):
+//   notStarted: the egg is not hatched yet
+//   feed:       "Give it an apple!"              (Home)
+//   goHabits:   "Open the Habits tab!"           (Home)
+//   addHabit:   "Tap 'Add a habit'!"             (Habits)
+//   done:       finished or skipped
+export type TutorialStep = "notStarted" | "feed" | "goHabits" | "addHabit" | "done";
+
+// The step that comes after each step
+const NEXT_STEP: Record<TutorialStep, TutorialStep> = {
+  notStarted: "feed",
+  feed: "goHabits",
+  goHabits: "addHabit",
+  addHabit: "done",
+  done: "done",
+};
+
 // DATE HELPERS
 
 // Today as 'YYYY-MM-DD' (used as the default start date in the form)
@@ -250,6 +267,11 @@ type HabitsContextType = {
   buyItem: (id: string) => boolean;
   toggleEquip: (id: string) => void;
 
+  // Tutorial
+  tutorial: TutorialStep;
+  advanceTutorial: (from: TutorialStep) => void; // goes to the next step, only if we are at `from`
+  skipTutorial: () => void;
+
   // Testing (buttons only shown on the test account)
   resetAccount: () => void; // back to a brand new account (the egg comes back)
   resetAll: (withExamples?: boolean) => void; // deletes the habits (optionally puts the example habits back)
@@ -294,6 +316,8 @@ export function HabitsProvider({
   // Shop: the ids of the items bought, and of the items in use
   const [owned, setOwned] = useState<string[]>([]);
   const [equipped, setEquipped] = useState<string[]>([]);
+  // Where the user is in the tutorial
+  const [tutorial, setTutorial] = useState<TutorialStep>("notStarted");
 
   // SAVING
   // Everything is saved in Firebase, in this user's own folder.
@@ -314,6 +338,8 @@ export function HabitsProvider({
           setFullness(saved.fullness ?? { value: 0, updatedAt: Date.now() });
           setOwned(saved.owned ?? []);
           setEquipped(saved.equipped ?? []);
+          // Accounts from before the tutorial existed: if the pet is already born, no tutorial
+          setTutorial(saved.tutorial ?? (saved.pet ? "done" : "notStarted"));
         } else {
           // First login: examples for the test account, nothing for real ones
           setHabits(startHabits);
@@ -335,6 +361,7 @@ export function HabitsProvider({
       fullness,
       owned,
       equipped,
+      tutorial,
     }).catch((error) => console.warn("Could not save the habits", error));
   }, [
     loaded,
@@ -346,6 +373,7 @@ export function HabitsProvider({
     fullness,
     owned,
     equipped,
+    tutorial,
   ]);
 
   // HABITS
@@ -356,6 +384,7 @@ export function HabitsProvider({
       ...previous, // keep the existing habits
       { ...habit, id: Date.now() }, // add the new one, with a unique id (stays unique after a delete)
     ]);
+    advanceTutorial("addHabit"); // tutorial: the first habit is created -> done
   }
 
   // Changes some fields of one habit, keeps the rest.
@@ -437,6 +466,7 @@ export function HabitsProvider({
   // The egg hatched: the pet is born
   function hatchPet(name: string, color: SlimeColor) {
     setPet({ name, color, bornAt: Date.now() });
+    setTutorial("feed"); // the tutorial starts right after hatching
   }
 
   // Feeds the pet: costs 1 apple, adds 1 fullness. Returns false if full or no apple.
@@ -446,6 +476,7 @@ export function HabitsProvider({
     if (current >= MAX_FULLNESS) return false; // already full
     if (!spendApples(1)) return false; // no apple
     setFullness({ value: current + 1, updatedAt: now });
+    advanceTutorial("feed"); // tutorial: the pet was fed -> next step
     return true;
   }
 
@@ -477,6 +508,19 @@ export function HabitsProvider({
     });
   }
 
+  // TUTORIAL
+
+  // Goes to the next step, but only if we are at `from`.
+  // e.g. advanceTutorial("feed") after feeding does nothing if the tutorial is already further.
+  function advanceTutorial(from: TutorialStep) {
+    setTutorial((current) => (current === from ? NEXT_STEP[from] : current));
+  }
+
+  // "Skip tutorial" pressed: never show it again
+  function skipTutorial() {
+    setTutorial("done");
+  }
+
   // TESTING
   // These are only reachable from buttons shown on the test account.
 
@@ -489,6 +533,7 @@ export function HabitsProvider({
     setFullness({ value: 0, updatedAt: Date.now() });
     setOwned([]);
     setEquipped([]);
+    setTutorial("notStarted"); // the tutorial comes back after the next hatching
   }
 
   // Deletes all habits and completions (optionally puts the example habits back)
@@ -525,6 +570,10 @@ export function HabitsProvider({
         equipped,
         buyItem,
         toggleEquip,
+        // Tutorial
+        tutorial,
+        advanceTutorial,
+        skipTutorial,
         // Testing
         resetAccount,
         resetAll,
