@@ -1,16 +1,15 @@
-// PLACEHOLDER HABITS
-// Example habits loaded when the app starts, so the list is never empty while developing.
-// TO REMOVE BEFORE SUBMITTING:
-//   1. Delete this file
-//   2. In HabitsContext.tsx, remove the import and use useState<Habit[]>([]) again
-
 //Imports (types only, to avoid a circular import with HabitsContext)
 import type { Habit } from './HabitsContext';
+
+// PLACEHOLDER HABITS
+// Example habits for the test account (see testing.ts).
+// Loaded on its first login, and by "Reset to examples" on the Habits page.
 
 // Today as 'YYYY-MM-DD', so the examples always start today
 const now = new Date();
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
+// One example for each kind of recurrence
 export const PLACEHOLDER_HABITS: Habit[] = [
   {
     id: 1,

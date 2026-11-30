@@ -11,16 +11,19 @@ import Animated, { FadeInDown, FadeInUp, FadeOutDown, FadeOutUp } from "react-na
 const BOTTOM = 110; // distance from the bottom of the screen (above the navbar)
 const TOP = 64;     // distance from the top of the page (under the burger menu and the apple counter)
 
+// TYPES
 type Props = {
   text: string;                 // the message
   onSkip: () => void;           // "Skip tutorial" pressed
   position?: "top" | "bottom";  // where the bubble is (bottom by default)
 };
 
+// COMPONENT
 export default function TutorialBubble({ text, onSkip, position = "bottom" }: Props) {
   const theme = useTheme();
   const atTop = position === "top";
 
+  // WHAT TO SHOW
   return (
     <Animated.View
       key={text} // a new message = slides in again
@@ -30,6 +33,7 @@ export default function TutorialBubble({ text, onSkip, position = "bottom" }: Pr
       style={[styles.wrapper, atTop ? { top: TOP } : { bottom: BOTTOM }]}
       pointerEvents="box-none" // taps outside the bubble still reach the screen
     >
+      {/* The bubble */}
       <Surface
         elevation={4}
         style={[styles.bubble, { backgroundColor: theme.colors.primaryContainer }]}

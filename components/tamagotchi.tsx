@@ -16,7 +16,7 @@ import { useHabits } from "../pages/flatlist/HabitsContext";
 //   sleep: when you arrive on the screen, and after a long time without touching it
 //   awake: switches between front, back and side (both ways), at random
 //   eat:   once, when you give an apple. Then the pet is awake.
-// Its body size (skinny / normal / big) comes from how full it is (see fullness.ts).
+// Its body size (skinny / normal / big) comes from how full it is (see fullness.tsx).
 
 
 // SETTINGS
@@ -199,7 +199,7 @@ export default function Tamagotchi({ color }: Props) {
         </View>
       </Room>
 
-      {/* Greyed out while eating, with no apples, or when full */}
+      {/* "Give an apple" button: greyed out while eating, with no apples, or when full */}
       <Button
         mode="contained"
         icon="food-apple"

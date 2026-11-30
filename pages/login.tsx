@@ -10,6 +10,7 @@ import { auth } from "../firebaseConfig";
 // Shown when nobody is logged in. One page for both "Log in" and "Sign up".
 // When it works, Firebase tells App.tsx (onAuthStateChanged), and the app opens by itself.
 
+// HELPERS
 // Turns Firebase error codes into readable messages
 function errorMessage(code: string): string {
   switch (code) {
@@ -30,9 +31,11 @@ function errorMessage(code: string): string {
   }
 }
 
+// COMPONENT
 export default function Login() {
   const theme = useTheme();
 
+  // STATE
   // What the user types
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,6 +47,7 @@ export default function Login() {
   // The error to show, or "" when there is none
   const [error, setError] = useState("");
 
+  // ACTIONS
   // Log in or sign up, depending on the page
   async function submit() {
     setError("");
@@ -62,6 +66,7 @@ export default function Login() {
     }
   }
 
+  // WHAT TO SHOW
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined} // iOS: the keyboard doesn't hide the fields

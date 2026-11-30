@@ -10,10 +10,14 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHabits } from "../pages/flatlist/HabitsContext";
 
+// APPLE COUNTER
+// Shows the number of apples in the top right corner of every page.
+// When it changes, "+7" or "-1" pops next to it for a moment.
+
 // SETTINGS
 const SHOW_CHANGE_FOR = 900; // how long "+7" stays before the number updates (ms)
 
-// APPLE COUNTER
+// COMPONENT
 // Waits for the saved data, so it doesn't animate "+157" when the app opens.
 export default function AppleCounter() {
   const { loaded } = useHabits();
@@ -21,17 +25,20 @@ export default function AppleCounter() {
   return <Counter />;
 }
 
+// The counter itself
 function Counter() {
   const { apples } = useHabits();
   const theme = useTheme();
   const insets = useSafeAreaInsets(); // space taken by the status bar
 
+  // STATE
   // The number on screen. It follows `apples`, but a bit later.
   const [shown, setShown] = useState(apples);
 
   // The difference between the real apples and the number on screen: +7, -1, or 0
   const change = apples - shown;
 
+  // EFFECTS
   // When there is a change, wait a bit, then update the number on screen
   useEffect(() => {
     if (change === 0) return;
@@ -39,8 +46,10 @@ function Counter() {
     return () => clearTimeout(timer); // another change came first: start the wait again
   }, [apples, change]);
 
+  // WHAT TO SHOW
   return (
     <Surface elevation={2} style={[styles.box, { top: insets.top + 8 }]}>
+      {/* Apple icon */}
       <Icon source="food-apple" size={18} color={theme.colors.primary} />
 
       {/* The number. key={shown} makes it "new" each time, so it pops */}

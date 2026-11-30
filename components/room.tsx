@@ -14,11 +14,12 @@ import { findItem, type ShopItem } from "./shop/shopItems";
 // ROOM
 // The pet's home: shows the equipped shop items around the pet.
 //   house:       big, in the back
-//   decorations: on the floor, left or right (see `side` in shopItems.ts)
+//   decorations: on the floor, left or right (see `side` in shopItems.tsx)
 //   beanbag:     under the pet
 // Nothing equipped (a new account) -> just the pet.
 
-// SETTINGS (sizes in points, change them to move things around)
+// SETTINGS
+// Sizes in points. Change them to move things around.
 const ROOM_WIDTH = 360;
 const ROOM_HEIGHT = 330;
 const PET_SIZE = 224; // same as SIZE in tamagotchi.tsx
@@ -28,9 +29,6 @@ const HOUSE_BOTTOM = 70; // the house stands a bit higher, behind everything
 const BEANBAG_WIDTH = 200;
 const DECORATION_WIDTH = 100;
 
-// ONE ITEM
-// The drawing if there is one, otherwise the placeholder icon.
-// The height follows the width, so the image keeps its shape.
 // ONE ITEM
 // The drawing if there is one, otherwise the placeholder icon.
 // The height follows the width, so the image keeps its shape.
@@ -60,12 +58,13 @@ function ItemPicture({
     />
   );
 }
-// COMPONENT
+// TYPES
 
 type Props = {
   children: ReactNode; // the pet
 };
 
+// COMPONENT
 export default function Room({ children }: Props) {
   const { equipped } = useHabits();
 
@@ -77,13 +76,16 @@ export default function Room({ children }: Props) {
   const beanbag = items.find((item) => item.category === "beanbag");
   const decorations = items.filter((item) => item.category === "decoration");
 
+  // WHAT TO SHOW
   // Drawn in this order: the first ones are in the back
   return (
     <View style={styles.room}>
+      {/* House, in the back */}
       {house && (
         <ItemPicture item={house} width={HOUSE_WIDTH} style={styles.house} />
       )}
 
+      {/* Decorations, on the left or right */}
       {decorations.map((item) => (
         <ItemPicture
           key={item.id}
@@ -93,6 +95,7 @@ export default function Room({ children }: Props) {
         />
       ))}
 
+      {/* Beanbag, under the pet */}
       {beanbag && (
         <ItemPicture
           item={beanbag}

@@ -6,8 +6,11 @@ import type { ImageSourcePropType } from "react-native";
 // To add an item: add a line here. The shop page and the room show it by themselves.
 // No drawing yet? Leave out `image`: the icon is shown instead.
 
+// TYPES
+// The 3 kinds of items
 export type ShopCategory = "beanbag" | "house" | "decoration";
 
+// One item of the shop
 export type ShopItem = {
   id: string;                  // unique, never change it (it's what is saved in Firebase)
   name: string;
@@ -18,14 +21,16 @@ export type ShopItem = {
   side?: "left" | "right";     // decorations only: where it stands next to the pet
 };
 
+// CATEGORIES
 // The categories, in the order of the shop page.
-// "only one" = equipping one replaces the other (one house at a time).
+// onlyOne = equipping one replaces the other (one house at a time).
 export const CATEGORIES: { id: ShopCategory; title: string; onlyOne: boolean }[] = [
   { id: "beanbag", title: "Beanbags", onlyOne: true },
   { id: "house", title: "Houses", onlyOne: true },
   { id: "decoration", title: "Decorations", onlyOne: false },
 ];
 
+// ITEMS
 export const SHOP_ITEMS: ShopItem[] = [
   // Beanbags
   {
@@ -100,6 +105,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   },
 ];
 
+// HELPERS
 // Finds an item by its id
 export function findItem(id: string): ShopItem | undefined {
   return SHOP_ITEMS.find((item) => item.id === id);

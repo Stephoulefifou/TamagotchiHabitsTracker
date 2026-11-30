@@ -5,7 +5,7 @@ import { IconButton, Menu, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AboutPage from "./aboutPage";
 
-//logout
+// Log out
 import { Alert } from "react-native";
 import { signOut } from "firebase/auth";
 import * as Notifications from "expo-notifications";
@@ -15,15 +15,18 @@ import { auth } from "../firebaseConfig";
 // A button in the top left of every screen. It opens a small menu.
 // To add a page later: add a Menu.Item, and a Modal like the About one.
 
+// COMPONENT
 export default function BurgerMenu() {
   const theme = useTheme();
   const insets = useSafeAreaInsets(); // space taken by the status bar
 
+  // STATE
   // Is the small menu open?
   const [menuOpen, setMenuOpen] = useState(false);
   // Is the About page open?
   const [aboutOpen, setAboutOpen] = useState(false);
 
+  // ACTIONS
   // Menu item -> close the menu, then open the page
   function openAbout() {
     setMenuOpen(false);
@@ -45,11 +48,13 @@ export default function BurgerMenu() {
     ]);
   }
 
+  // WHAT TO SHOW
   return (
     <>
+      {/* Menu button + small menu */}
       <View style={[styles.button, { top: insets.top }]}>
         <Menu
-          key={String(menuOpen)}
+          key={String(menuOpen)} // new menu each time -> it always opens again
           visible={menuOpen}
           onDismiss={() => setMenuOpen(false)} // tap outside -> close
           anchor={

@@ -11,6 +11,7 @@ import { Image, View, type ImageSourcePropType } from "react-native";
 //   Always looping ........ <SpriteAnimation frames={IDLE} />
 //   Play once on demand ... <SpriteAnimation frames={SLURP} playing={playing} loop={false} onFinish={() => setPlaying(false)} />
 
+// TYPES
 type Props = {
   frames: ImageSourcePropType[]; // the images, in order
   fps?: number;                  // frames per second (speed)
@@ -20,6 +21,7 @@ type Props = {
   onFinish?: () => void;         // called when a non-looping animation reaches its end
 };
 
+// COMPONENT
 export default function SpriteAnimation({
   frames,
   fps = 6,
@@ -28,8 +30,12 @@ export default function SpriteAnimation({
   loop = true,
   onFinish,
 }: Props) {
+  // STATE
+  // The number of the frame on screen
   const [current, setCurrent] = useState(0);
 
+  // EFFECTS
+  // While playing: go to the next frame, fps times per second
   useEffect(() => {
     if (!playing) return; // not playing: nothing to do, the first frame is shown (see `shown` below)
 
@@ -59,11 +65,13 @@ export default function SpriteAnimation({
     };
   }, [playing, loop, fps, frames.length]);
 
+  // WHAT TO SHOW
   // Not playing -> always show the first frame
   const shown = playing ? current : 0;
 
   return (
     <View style={{ width: size, height: size }}>
+      {/* All frames on top of each other, only the current one visible */}
       {frames.map((frame, index) => (
         <Image
           key={index}

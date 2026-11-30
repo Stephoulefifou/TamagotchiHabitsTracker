@@ -1,10 +1,15 @@
-
+//Imports
 import { initializeApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
 import { initializeAuth, getReactNativePersistence } from "firebase/auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// Your web app's Firebase configuration
+// FIREBASE
+// Connects the app to our Firebase project.
+// Exports the database (where the data is saved) and auth (login).
+
+// SETTINGS
+// Our Firebase project's configuration (from the Firebase console)
 const firebaseConfig = {
   apiKey: "AIzaSyDpXnjVwpuvGOHN92tz102m227pFyen8Rs",
   authDomain: "tamagotchihabitstracker.firebaseapp.com",
@@ -17,6 +22,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
+// The Realtime Database, where each user's data is saved
 export const database = getDatabase(app);
 
 // Login. AsyncStorage remembers the user, so they stay logged in after closing the app.

@@ -2,8 +2,11 @@
 // Asks the Random User API for a random first name (used when the egg hatches).
 // No key needed. If it fails (no internet...), we use a backup name instead.
 
+// SETTINGS
 const URL = "https://randomuser.me/api/?inc=name&noinfo?nat=fi";
 
+// HELPERS
+// Returns a random first name, or "Slimy" if the request fails
 export async function getRandomName(): Promise<string> {
   try {
     const response = await fetch(URL);            // 1. send the request

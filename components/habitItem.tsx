@@ -9,10 +9,16 @@ import {
   type Recurrence,
 } from "../pages/flatlist/HabitsContext";
 
+// HABIT ITEM
+// One habit in the list: name, when it's due, apples, and a check button.
+// Also turns recurrences and numbers of days into readable text.
+
 // RECURRENCE TEXT
 // Turns a recurrence into readable text, e.g. "Every 2 weeks on Mon, Thu"
 
+// Short day names (0 = Sunday, like Date.getDay())
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+// "1st Monday", "Last Friday"... (-1 = last)
 const NTH_NAMES: Record<number, string> = {
   1: "1st",
   2: "2nd",
@@ -80,7 +86,7 @@ function daysUntilNextAfterToday(r: Recurrence): number | null {
   return days === null ? null : days + 1;
 }
 
-// HABIT ITEM
+// COMPONENT
 // How one habit looks in the list. Tapping it calls onPress (edit).
 // When the habit is due today, a check button on the right marks it as done.
 
@@ -103,6 +109,7 @@ export default function HabitItem({ habit, onPress }: Props) {
     ? daysUntilNextAfterToday(habit.recurrence)
     : daysUntilNext(habit.recurrence);
 
+  // ACTIONS
   // Check button: +1 until fully done, then tapping again cancels today
   function check() {
     if (doneToday) {
@@ -132,6 +139,7 @@ export default function HabitItem({ habit, onPress }: Props) {
     }
   }
 
+  // WHAT TO SHOW
   return (
     <Card
       mode="outlined"
@@ -168,7 +176,7 @@ export default function HabitItem({ habit, onPress }: Props) {
               {formatDueIn(dueIn)}
             </Text>
           </View>
-          {/* Description on the left, number of apple gained on the right */}
+          {/* Description on the left, number of apples gained on the right */}
           <View style={styles.header}>
             {habit.description !== "" && (
               <Text variant="bodyMedium">{habit.description}</Text>
@@ -184,6 +192,7 @@ export default function HabitItem({ habit, onPress }: Props) {
                 dueIn === 0 && styles.dueToday,
               ]}> For {habit.strength} apples</Text>
           </View>
+          {/* How often, e.g. "Every day · 2× a day" */}
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {describeRecurrence(habit.recurrence)}
             {habit.timesPerDay > 1 ? ` · ${habit.timesPerDay}× a day` : ""}

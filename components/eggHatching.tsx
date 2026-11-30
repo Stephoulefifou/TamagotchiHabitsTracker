@@ -9,6 +9,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { Asset } from "expo-asset";
 
+// EGG HATCHING
+// Each tap breaks the egg a bit more, with a shake. On the last tap, the egg breaks.
+
 // SETTINGS
 const SIZE = 224; // size of the egg on screen
 
@@ -20,25 +23,27 @@ const FRAMES = [
   require("./animation/eggHatching/egg_hatching_4.png"),
 ];
 
-// EGG HATCHING
-// Each tap breaks the egg a bit more, with a shake. On the last tap, the egg breaks.
-
+// TYPES
 type Props = {
-  onHatched?: () => void; // called when the egg is broken (to show the slime, later)
+  onHatched?: () => void; // called when the egg is broken -> the slime appears
 };
 
+// COMPONENT
 export default function EggHatching({ onHatched }: Props) {
+  // STATE
   // Which frame is shown (0 = normal egg)
   const [eggState, setEggState] = useState(0);
   // true once the 4 egg images are loaded on the phone
   const [ready, setReady] = useState(false);
 
+  // EFFECTS
   // Load all the egg images before showing the egg (so the taps are instant)
   useEffect(() => {
     Asset.loadAsync(FRAMES)
       .catch(() => {}) // if it fails, show the egg anyway
       .finally(() => setReady(true));
   }, []);
+  // ANIMATION
   // The angle of the egg, for the rocking (in degrees)
   const angle = useSharedValue(0);
 
@@ -54,6 +59,7 @@ export default function EggHatching({ onHatched }: Props) {
     );
   }
 
+  // Rocks the egg around its base (not its center)
   const style = useAnimatedStyle(() => ({
     transform: [
       { translateY: SIZE / 2 }, // 1. move the egg down: its base is now at the center
@@ -61,6 +67,7 @@ export default function EggHatching({ onHatched }: Props) {
       { translateY: -SIZE / 2 }, // 3. move it back up
     ],
   }));
+  // ACTIONS
   // One tap = one step
   function tapEgg() {
     if (eggState >= FRAMES.length - 1) return;
@@ -73,7 +80,7 @@ export default function EggHatching({ onHatched }: Props) {
     } else if (next === 2) {
       shake(8); // nearly broken: bigger shake
     } else if (next === 3) {
-      shake(1); // broken: biggest shake
+      shake(1); // broken: tiny last shake
       setTimeout(() => onHatched?.(), 600); // let the broken egg show a moment, then hatch
     }
   }
@@ -81,8 +88,10 @@ export default function EggHatching({ onHatched }: Props) {
   if (!ready) {
     return <View style={{ width: SIZE, height: SIZE }} />;
   }
+  // WHAT TO SHOW
   return (
     <View>
+      {/* The egg: tap it to break it. All 4 images on top of each other */}
       <Animated.View style={style}>
         <Pressable onPress={tapEgg}>
           <View style={{ width: SIZE, height: SIZE }}>

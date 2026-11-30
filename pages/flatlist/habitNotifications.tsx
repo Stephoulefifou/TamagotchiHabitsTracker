@@ -4,6 +4,10 @@ import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import { isDueOn, useHabits, type Habit } from "./HabitsContext";
 
+// HABIT NOTIFICATIONS
+// Plans a phone reminder each time a habit is due, for the next 14 days.
+// Times already done today get no reminder.
+
 // SETTINGS
 
 const CHANNEL_ID = "habits";   // Android groups notifications in "channels"
@@ -130,6 +134,8 @@ export async function sendTestNotification() {
 export default function HabitNotifications() {
   const { habits, completions, loaded, timesDone } = useHabits();
 
+  // EFFECTS
+  // Habits or completions changed -> plan the reminders again
   useEffect(() => {
     if (!loaded) return; // wait for the saved habits
     scheduleHabitNotifications(habits, (habitId) => timesDone(habitId));

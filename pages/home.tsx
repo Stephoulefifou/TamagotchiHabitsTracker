@@ -80,6 +80,7 @@ export default function Home() {
             </Text>
           </View>
 
+          {/* The pet, in its room, with the "Give an apple" button */}
           <Tamagotchi color={pet.color} />
         </>
       ) : (

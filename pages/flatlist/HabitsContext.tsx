@@ -20,6 +20,10 @@ import type { SlimeColor } from "../../components/animation/frames";
 import { CATEGORIES, findItem } from "../../components/shop/shopItems";
 import { START_APPLES } from "../../testing";
 
+// HABITS CONTEXT
+// All the user's data in one place: habits, completions, apples, pet, shop, tutorial.
+// Loaded from Firebase at login, saved again after every change. Screens read it with useHabits().
+
 // TYPES
 
 // Day of the week
@@ -32,21 +36,22 @@ export type Weekday =
   | 5 // Friday
   | 6; // Saturday
 
-// Recurrence rules for habits. Each habit has one of these. But the rules are flexible: you can do a habit every day, or only on certain days of the week, or only on certain days of the month, etc.
+// How often a habit happens. Each habit has one of these.
+// Every N days, some weekdays, a day of the month, "the 2nd Tuesday", or once a year.
 export type Recurrence =
   | {
-      type: "daily"; //every day
+      type: "daily"; // every N days
       every: number;
       startDate: string;
     }
   | {
-      type: "weekly"; // once a week
+      type: "weekly"; // some weekdays, every N weeks
       every: number;
       days: Weekday[]; // which days of the week
       startDate: string;
     }
   | {
-      type: "monthly"; // once a month
+      type: "monthly"; // one day of the month, every N months
       every: number;
       day: number | "last"; // day of the month (1-31), or 'last' - to avoid issues with months that have fewer than 31 days
       startDate: string;
@@ -75,7 +80,7 @@ export type Habit = {
   strength: number; // difficulty, from 1 (easy) to 10 (hard)
 };
 
-// habit before it is saved: everything except the id, created here
+// A habit before it is saved: everything except the id (addHabit creates it)
 export type NewHabit = Omit<Habit, "id">;
 
 // How many times each habit was done, per day.
@@ -148,7 +153,7 @@ function startOfWeek(date: Date): Date {
 
 // IS IT DUE?
 
-//Returns true if the recurrence happens on `date` (today by default).
+// Returns true if the recurrence happens on `date` (today by default).
 
 export function isDueOn(r: Recurrence, date: Date = new Date()): boolean {
   const start = parseDate(r.startDate);
@@ -281,6 +286,7 @@ type HabitsContextType = {
 const HabitsContext = createContext<HabitsContextType | undefined>(undefined);
 
 // PROVIDER
+// Holds all the data, and the functions that change it.
 
 export function HabitsProvider({
   uid,
@@ -323,7 +329,7 @@ export function HabitsProvider({
   // Everything is saved in Firebase, in this user's own folder.
   const dataPath = `users/${uid}`;
 
-  // Load the saved data once, when the app starts
+  // Load the saved data once, at login
   useEffect(() => {
     get(ref(database, dataPath))
       .then((snapshot) => {
@@ -542,6 +548,8 @@ export function HabitsProvider({
     setCompletions({});
   }
 
+  // WHAT TO SHOW
+  // The screens inside get all of this with useHabits()
   return (
     <HabitsContext.Provider
       value={{

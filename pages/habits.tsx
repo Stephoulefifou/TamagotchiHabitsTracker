@@ -13,6 +13,7 @@ import TutorialBubble from "../components/tutorialBubble";
 // Tutorial step 3 is on this page ("Tap 'Add a habit'").
 // The test account also gets a "Reset everything" button at the end of the list.
 
+// COMPONENT
 export default function Habits() {
   const theme = useTheme();
   const { habits, resetAll, isTest, tutorial, advanceTutorial, skipTutorial } = useHabits();
@@ -73,6 +74,7 @@ export default function Habits() {
         Tap a habit to edit or delete it.
       </Text>
 
+      {/* "Add a habit" button */}
       <Button mode="contained" icon="plus" onPress={openAdd}>
         Add a habit
       </Button>

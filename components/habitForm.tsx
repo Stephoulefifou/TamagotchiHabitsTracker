@@ -29,6 +29,10 @@ import {
   type Weekday,
 } from "../pages/flatlist/HabitsContext";
 
+// HABIT FORM
+// The page to add or edit a habit: name, how often, start date, strength.
+// Opens over the Habits page (in a Modal).
+
 // OPTIONS
 // What the user sees. These are friendlier than the Recurrence types:
 // "Daily" and "Every few days" are both saved as type 'daily',
@@ -38,6 +42,7 @@ type Frequency = "daily" | "everyFewDays" | "weekly" | "monthly" | "yearly";
 type MonthlyMode = "weekday" | "date";
 type Nth = 1 | 2 | 3 | 4 | -1;
 
+// The "Repeats" choices
 const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: "daily", label: "Daily" },
   { value: "everyFewDays", label: "Every few days" },
@@ -57,6 +62,7 @@ const WEEKDAYS: { value: Weekday; label: string }[] = [
   { value: 0, label: "Sun" },
 ];
 
+// Monthly by weekday: "1st Monday" ... "Last Friday"
 const NTH_OPTIONS: { value: Nth; label: string }[] = [
   { value: 1, label: "1st" },
   { value: 2, label: "2nd" },
@@ -65,6 +71,7 @@ const NTH_OPTIONS: { value: Nth; label: string }[] = [
   { value: -1, label: "Last" },
 ];
 
+// Yearly: the month choices
 const MONTHS = [
   "Jan",
   "Feb",
@@ -80,6 +87,7 @@ const MONTHS = [
   "Dec",
 ];
 
+// Strength choices (= apples earned when done)
 const STRENGTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // HELPERS
@@ -193,7 +201,7 @@ function Stepper({
   );
 }
 
-// FORM
+// COMPONENT
 // One form for both adding and editing.
 // No `habit` -> empty form, Save adds. With `habit` -> pre-filled, Save updates, Delete appears.
 
@@ -209,6 +217,7 @@ export default function HabitForm({ habit, onClose }: Props) {
   const r = habit?.recurrence; // the saved recurrence, when editing
   const today = new Date();
 
+  // STATE
   // Basic fields
   const [name, setName] = useState(habit?.name ?? "");
   const [description, setDescription] = useState(habit?.description ?? "");
@@ -272,6 +281,7 @@ export default function HabitForm({ habit, onClose }: Props) {
   // "Times per day" only makes sense for daily things
   const isDailyLike = frequency === "daily" || frequency === "everyFewDays";
 
+  // ACTIONS
   // Weekly: tap a day to add it, tap again to remove it (at least one stays selected)
   function toggleWeekDay(day: Weekday) {
     setWeekDays((previous) => {
@@ -377,6 +387,7 @@ export default function HabitForm({ habit, onClose }: Props) {
     onClose();
   }
 
+  // WHAT TO SHOW
   return (
     // A Modal is a separate window, so it needs its own SafeAreaProvider,
     // and its own Portal.Host so the delete dialog shows above the form.

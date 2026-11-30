@@ -1,20 +1,21 @@
-// RECOLOR SPRITES
-// For ALL animations and ALL frames at once:
-//   1. Makes the frames big, with sharp square pixels (so they are not blurry in the app)
-//   2. Makes new colors of your slime: one new color, keeping the light and shadows
-//
-// How to use (from the project folder):
-//   1. npm install --save-dev pngjs
-//   2. Change the SETTINGS below
-//   3. node scripts/recolor.js
-//
-// Your small original frames are kept in a "purple_small" folder, next to "purple".
-// You can run the script as many times as you want: big frames are never enlarged twice.
-
 //Imports
 const fs = require("fs");
 const path = require("path");
 const { PNG } = require("pngjs");
+
+// RECOLOR SPRITES
+// For ALL animations and ALL frames at once:
+//   1. Makes the frames big, with sharp square pixels (so they are not blurry in the app)
+//   2. Makes new colors of your slime: one new color, keeping the light and shadows
+//   3. Writes frames.ts, the list of all frames for the app
+//
+// How to use (from the project folder):
+//   1. npm install --save-dev pngjs
+//   2. Change the SETTINGS below
+//   3. node components/animation/recolor.js
+//
+// Your small original frames are kept in a "purple_small" folder, next to "purple".
+// You can run the script as many times as you want: big frames are never enlarged twice.
 
 // SETTINGS
 
@@ -49,7 +50,7 @@ const VARIANTS = {
   black: { color: 260, saturation: 0.3, lightness: 0.4, contrast: 1.8 }, // a tiny bit of purple, so it's not flat grey
 };
 
-// Colors that must NOT change (e.g. the eyes). Use the color picker in your editor to find them.
+// Colors that must NOT change (e.g. the apple). Use the color picker in your editor to find them.
 // Example: ["#3b1f2b", "#6b2f45"]
 const KEEP = ["#FC0000", "#6E0D0D", "#2DFC00"]; // the apple: red, dark red, green leaf
 
@@ -133,6 +134,7 @@ function enlarge(png) {
 // Keeps a number between 0 and 1
 const clamp = (n) => Math.min(1, Math.max(0, n));
 
+// Paints one frame in a new color -> returns the new PNG file
 function recolor(file, { color, saturation = 1, lightness = 1, contrast = 1 }) {
   const png = PNG.sync.read(fs.readFileSync(file));
   const data = png.data; // 4 numbers per pixel: red, green, blue, transparency
@@ -150,7 +152,7 @@ function recolor(file, { color, saturation = 1, lightness = 1, contrast = 1 }) {
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3] === 0) continue; // transparent pixel: skip
     const key = `${data[i]},${data[i + 1]},${data[i + 2]}`;
-    if (KEEP_KEYS.has(key)) continue; // protected color (eyes...): skip
+    if (KEEP_KEYS.has(key)) continue; // protected color (apple...): skip
 
     const [, s, l] = rgbToHsl(data[i], data[i + 1], data[i + 2]); // the old color is not needed
     const bright = l * lightness;                         // darker or lighter
@@ -168,6 +170,7 @@ function recolor(file, { color, saturation = 1, lightness = 1, contrast = 1 }) {
 }
 
 // RUN
+// For each animation: enlarge, then make the colors.
 
 const animations = findAnimations();
 if (animations.length === 0) {

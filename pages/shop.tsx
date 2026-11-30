@@ -6,12 +6,14 @@ import { CATEGORIES, SHOP_ITEMS, type ShopItem } from "../components/shop/shopIt
 
 // SHOP PAGE
 // Buy items with your apples, then equip them.
-// The items come from components/shop/shopItems.ts.
+// The items come from components/shop/shopItems.tsx.
 
+// COMPONENT
 export default function Shop() {
   const theme = useTheme();
   const { apples, owned, equipped, buyItem, toggleEquip } = useHabits();
 
+  // ACTIONS
   // Buy, after a confirmation
   function confirmBuy(item: ShopItem) {
     Alert.alert(`Buy ${item.name}?`, `It costs ${item.price} apples.`, [
@@ -40,6 +42,7 @@ export default function Shop() {
             <Avatar.Icon icon={item.icon} size={64} />
           )}
 
+          {/* Name */}
           <Text variant="titleSmall" style={styles.name}>
             {item.name}
           </Text>
@@ -53,6 +56,7 @@ export default function Shop() {
           )}
         </Card.Content>
 
+        {/* Buy or Equip button */}
         <Card.Actions style={styles.actions}>
           {!isOwned ? (
             // Not owned: buy (greyed out without enough apples)
@@ -75,6 +79,7 @@ export default function Shop() {
     );
   }
 
+  // WHAT TO SHOW
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.background }}

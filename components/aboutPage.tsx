@@ -6,20 +6,24 @@ import Constants from "expo-constants";
 
 // ABOUT PAGE
 // What the app is, who made it, and where things come from.
-// Change the texts and the links to your own.
 
+// SETTINGS
 const VERSION = Constants.expoConfig?.version ?? "1.0.0"; // read from app.json
 
+// TYPES
 type Props = {
   onClose: () => void; // called to close the page
 };
 
+// COMPONENT
 export default function AboutPage({ onClose }: Props) {
   const theme = useTheme();
 
+  // WHAT TO SHOW
   return (
     // A Modal is a separate window, so it needs its own SafeAreaProvider.
     <SafeAreaProvider>
+      {/* Header with the close button */}
       <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
         <Appbar.Action
           icon="close"
