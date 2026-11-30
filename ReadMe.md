@@ -154,8 +154,8 @@ scripts/
 - Slime sprites: [Momo Slime Asset Pack](https://chiecola.itch.io/momo-slime-mob) by **chiecola**, modified and animated by me (recolors, eating animation, size adaptation)
 - Egg and eating animations: made by me in Piskel
 - Shop items (beanbags, cushion, cardboard box, plant, lamp): made by me in Piskel
-- Wooden hut: pixel house by **graysonzalishqi** (TODO: link)
-- Little castle: TODO (author and link)
+- Wooden hut: [House facade pixelated](https://www.vecteezy.com/vector-art/11147471-house-facade-pixelated) by **Andres Ramos** on Vecteezy (free license, attribution required)
+- Little castle: [image by **Anciee** on Pixabay](https://pixabay.com/illustrations/pixelart-retro-cute-pixels-8-bit-9644213/) (Pixabay Content License)
 - [Yeti icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/yeti)
 - [Paper icons created by Anditii Creative - Flaticon](https://www.flaticon.com/free-icons/paper)
 - Other icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) (through React Native Paper)

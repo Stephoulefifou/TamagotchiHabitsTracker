@@ -5,31 +5,22 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 
 // ABOUT PAGE
-// What the app is, who made it, and where things come from.
+// What the app is, who made it, and where things come from (credits).
 
-// SETTINGS
 const VERSION = Constants.expoConfig?.version ?? "1.0.0"; // read from app.json
 
-// TYPES
 type Props = {
   onClose: () => void; // called to close the page
 };
 
-// COMPONENT
 export default function AboutPage({ onClose }: Props) {
   const theme = useTheme();
 
-  // WHAT TO SHOW
   return (
     // A Modal is a separate window, so it needs its own SafeAreaProvider.
     <SafeAreaProvider>
-      {/* Header with the close button */}
       <Appbar.Header style={{ backgroundColor: theme.colors.background }}>
-        <Appbar.Action
-          icon="close"
-          onPress={onClose}
-          accessibilityLabel="Close"
-        />
+        <Appbar.Action icon="close" onPress={onClose} accessibilityLabel="Close" />
         <Appbar.Content title="About" />
       </Appbar.Header>
 
@@ -47,8 +38,8 @@ export default function AboutPage({ onClose }: Props) {
           </Text>
 
           <Text variant="bodyMedium" style={styles.paragraph}>
-            A habit tracker with a virtual pet. When you do your habits, you get
-            apples, and you use them to feed your pet.
+            A habit tracker with a virtual pet. When you do your habits, you get apples, and you use
+            them to feed your pet and to buy things for its home.
           </Text>
 
           <Divider style={styles.divider} />
@@ -66,9 +57,7 @@ export default function AboutPage({ onClose }: Props) {
               description="GitHub"
               left={(props) => <List.Icon {...props} icon="github" />}
               onPress={() =>
-                Linking.openURL(
-                  "https://github.com/Stephoulefifou/TamagotchiHabitsTracker",
-                )
+                Linking.openURL("https://github.com/Stephoulefifou/TamagotchiHabitsTracker")
               }
             />
           </List.Section>
@@ -79,37 +68,61 @@ export default function AboutPage({ onClose }: Props) {
           <List.Section>
             <List.Subheader>Sources</List.Subheader>
             <List.Item
-              title="Pet drawings and animations"
-              description="Drawn by me in Krita"
+              title="Slime sprites"
+              description="Momo Slime Asset Pack by chiecola, edited by me"
+              left={(props) => <List.Icon {...props} icon="link-variant" />}
+              onPress={() => Linking.openURL("https://chiecola.itch.io/momo-slime-mob")}
+            />
+            <List.Item
+              title="Egg, eating animation and shop items"
+              description="Drawn by me in Piskel"
               left={(props) => <List.Icon {...props} icon="draw" />}
             />
             <List.Item
-              title="Icons"
-              description="Material Design Icons (via React Native Paper)"
-              left={(props) => <List.Icon {...props} icon="emoticon-outline" />}
+              title="Wooden hut"
+              description="By Andres Ramos - Vecteezy"
+              left={(props) => <List.Icon {...props} icon="link-variant" />}
               onPress={() =>
-                Linking.openURL("https://pictogrammers.com/library/mdi/")
+                Linking.openURL("https://www.vecteezy.com/vector-art/11147471-house-facade-pixelated")
+              }
+            />
+            <List.Item
+              title="Little castle"
+              description="By Anciee - Pixabay"
+              left={(props) => <List.Icon {...props} icon="link-variant" />}
+              onPress={() =>
+                Linking.openURL(
+                  "https://pixabay.com/illustrations/pixelart-retro-cute-pixels-8-bit-9644213/",
+                )
               }
             />
             <List.Item
               title="Yeti icons"
               description="Created by Magnific - Flaticon"
               left={(props) => <List.Icon {...props} icon="link-variant" />}
-              onPress={() =>
-                Linking.openURL("https://www.flaticon.com/free-icons/yeti")
-              }
+              onPress={() => Linking.openURL("https://www.flaticon.com/free-icons/yeti")}
             />
             <List.Item
               title="Paper icons"
               description="Created by Anditii Creative - Flaticon"
               left={(props) => <List.Icon {...props} icon="link-variant" />}
-              onPress={() =>
-                Linking.openURL("https://www.flaticon.com/free-icons/paper")
-              }
+              onPress={() => Linking.openURL("https://www.flaticon.com/free-icons/paper")}
+            />
+            <List.Item
+              title="Other icons"
+              description="Material Design Icons (via React Native Paper)"
+              left={(props) => <List.Icon {...props} icon="emoticon-outline" />}
+              onPress={() => Linking.openURL("https://pictogrammers.com/library/mdi/")}
+            />
+            <List.Item
+              title="Pet names"
+              description="Random User API"
+              left={(props) => <List.Icon {...props} icon="link-variant" />}
+              onPress={() => Linking.openURL("https://randomuser.me")}
             />
             <List.Item
               title="Built with"
-              description="React Native, Expo, React Native Paper, Reanimated"
+              description="React Native, Expo, React Native Paper, Firebase, Reanimated"
               left={(props) => <List.Icon {...props} icon="react" />}
             />
           </List.Section>
